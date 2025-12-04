@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>All-in-One Calculator</title>
+<style>
+    :root{
+        --bg:#f5f5f7;
+        --card:#ffffff;
+        --border:#dcdcdc;
+        --btn:#333;
+        --btn-hover:#444;
+        --text:#111;
+    }
+    body{
+        font-family: Arial, sans-serif;
+        background: var(--bg);
+        margin:0;
+        padding:20px;
+        display:flex;
+        justify-content:center;
+    }
+    .container{
+        width:600px;
+        background:var(--card);
+        padding:25px;
+        border-radius:12px;
+        box-shadow:0 0 20px rgba(0,0,0,0.1);
+    }
+    h2, h3{
+        margin-top:0;
+        color:var(--text);
+    }
+    section{
+        margin-bottom:35px;
+        padding:20px;
+        border:1px solid var(--border);
+        border-radius:10px;
+    }
+    input, select{
+        width:100%;
+        padding:10px;
+        margin:8px 0 15px 0;
+        border:1px solid var(--border);
+        border-radius:8px;
+        font-size:15px;
+    }
+    /* Tombol Umum */
+    button{
+        padding:10px;
+        width:100%;
+        background:var(--btn);
+        color:white;
+        border:none;
+        border-radius:8px;
+        cursor:pointer;
+        font-size:15px;
+        margin-top:5px;
+    }
+    button:hover{
+        background:var(--btn-hover);
+    }
+    /* Kalkulator Biasa Grid */
+    .calc-grid{
+        display:grid;
+        grid-template-columns:repeat(4, 1fr);
+        gap:10px;
+        margin-top:10px;
+    }
+    .calc-grid button{
+        padding:18px;
+        font-size:16px;
+        border-radius:10px;
+    }
+</style>
+</head>
+
+<body>
+<div class="container">
+
+<h2>All-in-One Calculator</h2>
+
+<!-- ======================
+     1. Kalkulator Biasa
+======================= -->
+<section>
+<h3>Kalkulator Biasa</h3>
+<input type="text" id="calcDisplay" readonly placeholder="0">
+
+<div class="calc-grid">
+    <button onclick="addCalc('7')">7</button>
+    <button onclick="addCalc('8')">8</button>
+    <button onclick="addCalc('9')">9</button>
+    <button onclick="addCalc('/')">÷</button>
+
+    <button onclick="addCalc('4')">4</button>
+    <button onclick="addCalc('5')">5</button>
+    <button onclick="addCalc('6')">6</button>
+    <button onclick="addCalc('*')">×</button>
+
+    <button onclick="addCalc('1')">1</button>
+    <button onclick="addCalc('2')">2</button>
+    <button onclick="addCalc('3')">3</button>
+    <button onclick="addCalc('-')">−</button>
+
+    <button onclick="addCalc('0')">0</button>
+    <button onclick="addCalc('.')">.</button>
+    <button onclick="calculate()">=</button>
+    <button onclick="addCalc('+')">+</button>
+
+    <button style="grid-column:span 4;" onclick="clearCalc()">CLEAR</button>
+</div>
+</section>
+
+<!-- ======================
+     2. Kalkulator Suhu
+======================= -->
+<section>
+<h3>Kalkulator Suhu</h3>
+
+<select id="suhuFrom">
+    <option value="C">Celcius</option>
+    <option value="F">Fahrenheit</option>
+    <option value="K">Kelvin</option>
+</select>
+
+<input type="number" id="suhuValue" placeholder="Masukkan nilai suhu...">
+
+<select id="suhuTo">
+    <option value="C">Celcius</option>
+    <option value="F">Fahrenheit</option>
+    <option value="K">Kelvin</option>
+</select>
+
+<button onclick="convertTemp()">Konversi</button>
+
+<h4>Hasil: <span id="hasilSuhu" style="color:green;"></span></h4>
+</section>
+
+<!-- ===========================
+     3. Luas Bangun Datar
+=========================== -->
+<section>
+<h3>Luas Bangun Datar</h3>
+
+<select id="bangunDatar" onchange="showDatarInput()">
+    <option value="">-- Pilih Bangun --</option>
+    <option value="persegi">Persegi</option>
+    <option value="persegipanjang">Persegi Panjang</option>
+    <option value="segitiga">Segitiga</option>
+    <option value="lingkaran">Lingkaran</option>
+</select>
+
+<div id="datarInputs"></div>
+
+<button onclick="hitungDatar()">Hitung Luas</button>
+
+<h4>Hasil: <span id="hasilDatar" style="color:green;"></span></h4>
+</section>
+
+<!-- ===========================
+     4. Volume Bangun Ruang
+=========================== -->
+<section>
+<h3>Volume Bangun Ruang</h3>
+
+<select id="bangunRuang" onchange="showRuangInput()">
+    <option value="">-- Pilih Bangun --</option>
+    <option value="kubus">Kubus</option>
+    <option value="balok">Balok</option>
+    <option value="tabung">Tabung</option>
+    <option value="bola">Bola</option>
+</select>
+
+<div id="ruangInputs"></div>
+
+<button onclick="hitungRuang()">Hitung Volume</button>
+
+<h4>Hasil: <span id="hasilRuang" style="color:green;"></span></h4>
+</section>
+
+</div>
+
+<script>
+// ======================
+// KALKULATOR BIASA
+// ======================
+function addCalc(val){
+    calcDisplay.value += val;
+}
+function clearCalc(){
+    calcDisplay.value = "";
+}
+function calculate(){
+    try{
+        let res = eval(calcDisplay.value);
+        calcDisplay.value = res;
+    }catch{
+        alert("Input tidak valid!");
+    }
+}
+
+// ======================
+// KALKULATOR SUHU
+// ======================
+function convertTemp(){
+    let from = suhuFrom.value;
+    let to = suhuTo.value;
+    let val = parseFloat(suhuValue.value);
+
+    if(isNaN(val)){
+        hasilSuhu.innerText = "Input tidak valid";
+        return;
+    }
+
+    let c; // ubah ke celcius
+
+    if(from === "C") c = val;
+    if(from === "F") c = (val - 32) * 5/9;
+    if(from === "K") c = val - 273.15;
+
+    let r = c; // hasil akhir
+
+    if(to === "F") r = (c * 9/5) + 32;
+    if(to === "K") r = c + 273.15;
+
+    hasilSuhu.innerText = r.toFixed(2);
+}
+
+// ======================
+// LUAS BANGUN DATAR
+// ======================
+function showDatarInput(){
+    let bd = bangunDatar.value;
+    let html = "";
+
+    if(bd === "persegi")
+        html = `Sisi: <input type="number" id="sisi">`;
+
+    if(bd === "persegipanjang")
+        html = `Panjang: <input type="number" id="panjang">
+                Lebar: <input type="number" id="lebar">`;
+
+    if(bd === "segitiga")
+        html = `Alas: <input type="number" id="alas">
+                Tinggi: <input type="number" id="tinggi">`;
+
+    if(bd === "lingkaran")
+        html = `Jari-jari: <input type="number" id="r">`;
+
+    datarInputs.innerHTML = html;
+}
+
+function hitungDatar(){
+    let bd = bangunDatar.value;
+    let hasil = 0;
+
+    if(bd === "persegi") hasil = sisi.value ** 2;
+    if(bd === "persegipanjang") hasil = panjang.value * lebar.value;
+    if(bd === "segitiga") hasil = 0.5 * alas.value * tinggi.value;
+    if(bd === "lingkaran") hasil = 3.14 * r.value * r.value;
+
+    hasilDatar.innerText = hasil;
+}
+
+// ======================
+// VOLUME BANGUN RUANG
+// ======================
+function showRuangInput(){
+    let br = bangunRuang.value;
+    let html = "";
+
+    if(br === "kubus")
+        html = `Sisi: <input type="number" id="sKubus">`;
+
+    if(br === "balok")
+        html = `Panjang: <input type="number" id="pBalok">
+                Lebar: <input type="number" id="lBalok">
+                Tinggi: <input type="number" id="tBalok">`;
+
+    if(br === "tabung")
+        html = `Jari-jari: <input type="number" id="rTab">
+                Tinggi: <input type="number" id="tTab">`;
+
+    if(br === "bola")
+        html = `Jari-jari: <input type="number" id="rBola">`;
+
+    ruangInputs.innerHTML = html;
+}
+
+function hitungRuang(){
+    let br = bangunRuang.value;
+    let hasil = 0;
+
+    if(br === "kubus") hasil = sKubus.value ** 3;
+    if(br === "balok") hasil = pBalok.value * lBalok.value * tBalok.value;
+    if(br === "tabung") hasil = 3.14 * rTab.value ** 2 * tTab.value;
+    if(br === "bola") hasil = (4/3) * 3.14 * (rBola.value ** 3);
+
+    hasilRuang.innerText = hasil;
+}
+</script>
+
+</body>
+</html>
